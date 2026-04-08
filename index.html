@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>WorkReport</title>
+    <script>
+      // Aggressive shim to prevent "Cannot set property fetch" errors
+      (function() {
+        function patch(obj, prop) {
+          try {
+            const desc = Object.getOwnPropertyDescriptor(obj, prop);
+            if (desc && !desc.set && desc.configurable) {
+              const original = obj[prop];
+              Object.defineProperty(obj, prop, {
+                get: function() { return original; },
+                set: function(v) { console.warn('Blocked attempt to overwrite ' + prop); },
+                configurable: true,
+                enumerable: true
+              });
+              return true;
+            }
+          } catch (e) {}
+          return false;
+        }
+
+        // Try window, Window.prototype, and EventTarget.prototype
+        patch(window, 'fetch');
+        let proto = Object.getPrototypeOf(window);
+        while (proto) {
+          patch(proto, 'fetch');
+          proto = Object.getPrototypeOf(proto);
+        }
+
+        // Also handle globalThis just in case
+        if (typeof globalThis !== 'undefined' && globalThis !== window) {
+          patch(globalThis, 'fetch');
+        }
+      })();
+    </script>
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>
+

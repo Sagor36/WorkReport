@@ -1,0 +1,5 @@
+{
+  "name": "WorkReport",
+  "description": "A full-stack work reporting platform for team members to submit daily tasks with screenshot proof and an admin dashboard for review.",
+  "requestFramePermissions": []
+}
